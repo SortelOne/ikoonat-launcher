@@ -89,6 +89,12 @@ void EpisodeMode_beginStartup();
 //! True while an episode in SMBX2 mode is played and SMBX2's data is installed (core mode)
 bool EpisodeMode_isSmbx2();
 
+/*!
+ * \brief The game screen the episode being played asks for (library.ini's screen)
+ * \return false: the whole display (TheXTech's own Screen size option)
+ */
+bool EpisodeMode_screenSize(int &w, int &h);
+
 //! True while SMBX2's object IDs and default sprites are in use (g_smbx2Ids)
 bool EpisodeMode_idsSmbx2();
 

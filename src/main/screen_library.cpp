@@ -155,7 +155,7 @@ static int s_sel = 0;                // position in s_shown (s_shown.size() = th
 static int s_scrollRow = 0;
 
 // episode page
-enum EpItem { EP_CONTINUE = 0, EP_SLOT1, EP_SLOT2, EP_SLOT3, EP_MODE, EP_CHARACTER, EP_PLAYERS, EP_HIDE, EP_COUNT };
+enum EpItem { EP_CONTINUE = 0, EP_SLOT1, EP_SLOT2, EP_SLOT3, EP_MODE, EP_SCREEN, EP_CHARACTER, EP_PLAYERS, EP_HIDE, EP_COUNT };
 static int s_epItem = 0;
 static int s_epCard = -1;
 static int s_deleteArmed = 0;        // slot waiting for a second Erase press
@@ -789,6 +789,18 @@ static void s_episodeChange(Card &c, int item, int dir)
             EpisodeMode_parse(c.lib.detected.empty() ? "smbx" : c.lib.detected, m);
         c.smbx2 = (m == EpisodeMode::Smbx2);
     }
+    else if(item == EP_SCREEN)
+    {
+        static const char *const screens[] = {"auto", "4x3", "16x9", "fill"};
+        int cur = 0;
+        for(int i = 0; i < 4; i++)
+        {
+            if(c.lib.screen == screens[i])
+                cur = i;
+        }
+        cur = (cur + dir + 4) % 4;
+        c.lib.screen = screens[cur];
+    }
     else if(item == EP_CHARACTER)
         c.lib.character = s_nextChar(c.lib.character, dir);
     else if(item == EP_PLAYERS)
@@ -1382,6 +1394,11 @@ static void s_drawEpisode(const Layout &l)
     s_drawListItem(x, y, w, ih, s_epItem == EP_MODE, "Mode", "< " + modeV + " >", HIT_EPITEM, EP_MODE);
     y += ih + ig;
 
+    std::string screenV = (c.lib.screen == "4x3") ? "4:3" : (c.lib.screen == "16x9") ? "16:9" : (c.lib.screen == "fill") ? "Fill screen" :
+                          (c.smbx2 ? "Auto (800x600)" : "Auto (fill screen)");
+    s_drawListItem(x, y, w, ih, s_epItem == EP_SCREEN, "Screen", "< " + screenV + " >", HIT_EPITEM, EP_SCREEN);
+    y += ih + ig;
+
     int ch = s_charAllowed(c.lib.character) ? c.lib.character : s_nextChar(c.lib.character, 1);
     s_drawListItem(x, y, w, ih, s_epItem == EP_CHARACTER, "Character", std::string("< ") + s_charNames[ch] + " >", HIT_EPITEM, EP_CHARACTER);
     y += ih + ig;
@@ -1394,7 +1411,9 @@ static void s_drawEpisode(const Layout &l)
     y += ih + ig;
 
     std::string hint = (s_epItem >= EP_SLOT1 && s_epItem <= EP_SLOT3) ? "Erase: delete this save" :
-                       (s_epItem == EP_HIDE ? "Settings > Hidden episodes shows hidden ones" : "Left/Right: change");
+                       (s_epItem == EP_HIDE ? "Settings > Hidden episodes shows hidden ones" :
+                       (s_epItem == EP_SCREEN ? "Left/Right: change. Black bars fill the rest; a size the episode's scripts set always wins." :
+                        "Left/Right: change"));
     s_text(hint, x, y + s_px(4), 11, T().sub);
 }
 

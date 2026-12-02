@@ -124,15 +124,16 @@ void UpdateInternalRes()
     int canon_w = l_screen->canonical_screen().W;
     int canon_h = l_screen->canonical_screen().H;
 
-    // smbx2compat: SMBX2 episodes play at the size their scripts set (SMATRS:
-    // 960x540), else at SMBX2's own 800x600: their scripts draw HUDs, screen
-    // buffers and transitions for that size. The window or device screen shows
-    // it centered with black bars (RenderGL::updatePhysicalScreen).
-    if(EpisodeMode_isSmbx2() && !GameMenu && !ignore_compat
-       && g_config.internal_res.m_set < ConfigSetLevel::script)
+    // smbx2compat: the episode's screen (library.ini's screen; SMBX2 episodes:
+    // 800x600 by default, as their scripts draw for it). A size a script set
+    // wins (SMATRS: 960x540). The window or device screen shows it centered
+    // with black bars (RenderGL::updatePhysicalScreen).
+    int ep_w, ep_h;
+    if(!GameMenu && !ignore_compat && g_config.internal_res.m_set < ConfigSetLevel::script
+       && EpisodeMode_screenSize(ep_w, ep_h))
     {
-        req_w = canon_w;
-        req_h = canon_h;
+        req_w = ep_w;
+        req_h = ep_h;
     }
 
     if(!g_config.allow_multires && !ignore_compat)

@@ -66,6 +66,10 @@ struct LibraryEpisode_t
     LibrarySlot_t slots[c_librarySlots];
     //! left out of the library's grid (Settings shows hidden ones again)
     bool hidden = false;
+    //! the game screen: "auto" (SMBX2 episodes: their own size or 800x600;
+    //! SMBX episodes: the whole display), "4x3" (800x600), "16x9" (1066x600)
+    //! or "fill" (the whole display). A size an SMBX2 script sets always wins.
+    std::string screen = "auto";
 };
 
 //! The group name for an episode folder: relative to the user folder when it's inside it, else absolute

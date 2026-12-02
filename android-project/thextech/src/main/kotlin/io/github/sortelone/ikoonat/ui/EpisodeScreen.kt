@@ -119,6 +119,10 @@ fun EpisodeScreen(model: LibraryModel, e: Episode, actions: EpisodeActions)
                 val next = when(e.mode) { "auto" -> "smbx2"; "smbx2" -> "smbx"; else -> "auto" }
                 model.setEpisodeOptions(e, mode = next)
             }
+            OptionRow("Screen", screenText(e)) {
+                val next = when(e.screen) { "4x3" -> "16x9"; "16x9" -> "fill"; "fill" -> "auto"; else -> "4x3" }
+                model.setEpisodeOptions(e, screen = next)
+            }
             OptionRow("Character", Episodes.characterNames[e.character - 1]) {
                 model.setEpisodeOptions(e, character = e.character % 5 + 1)
             }
@@ -161,6 +165,15 @@ fun EpisodeScreen(model: LibraryModel, e: Episode, actions: EpisodeActions)
     LaunchedEffect(e.key) {
         runCatching { continueFocus.requestFocus() }
     }
+}
+
+/** The game screen (the engine's EpisodeMode_screenSize): black bars fill the rest of the display */
+private fun screenText(e: Episode): String = when(e.screen)
+{
+    "4x3" -> "4:3"
+    "16x9" -> "16:9"
+    "fill" -> "Fill screen"
+    else -> if(e.isSmbx2) "Auto (800x600)" else "Auto (fill screen)"
 }
 
 private fun modeText(e: Episode): String = when(e.mode)

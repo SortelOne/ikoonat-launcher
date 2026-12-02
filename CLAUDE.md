@@ -472,13 +472,17 @@ How it works (details in `core/boot.lua`'s header):
   NPCs activate on that whole screen (`ModernNPCScreenLogic`,
   `xtech_lua_drawScriptScreenSize`), not on TheXTech's 800x600 one in its
   middle; other levels keep the 800x600 one, SMBX's screen.
-- Screen size: SMBX2-mode episodes play at the size their scripts set, else
-  at SMBX2's 800x600 (`UpdateInternalRes` in `change_res.cpp`; re-applied
-  when `smbx2_mode.cpp` switches modes), shown centered with black bars on
-  any window or device (`RenderGL::updatePhysicalScreen`). Their scripts
-  draw HUDs, capture buffers and transitions for 800x600, and filling a
-  wide screen shrank small sections inside TheXTech's starry backdrop.
-  SMBX-mode episodes and the library keep filling the screen. SMBX2
+- Screen size: each episode's `screen` in `library.ini` (Episode page >
+  Screen, Mac and Android): `auto`, `4x3` (800x600), `16x9` (1066x600) or
+  `fill` (`EpisodeMode_screenSize` in `smbx2_mode.cpp`, applied by
+  `UpdateInternalRes` in `change_res.cpp` at each episode start and at the
+  library). Auto: SMBX2-mode episodes play at SMBX2's 800x600, SMBX-mode
+  episodes fill the display. A size an SMBX2 script sets always wins. The
+  game is centered with black bars on any window or device
+  (`RenderGL::updatePhysicalScreen`). Why SMBX2 episodes default to
+  800x600: their scripts draw HUDs, capture buffers and transitions for
+  it, and filling a wide screen shrank small sections inside TheXTech's
+  starry backdrop. The library always fills the screen. SMBX2
   episodes also get black instead of TheXTech's backdrop (`DrawBackdrop`)
   and SMBX's world map frame (`Interface4`, `worldHasFrameAssets`).
 - TheXTech's controller overlay doesn't flash the input profile's name
@@ -656,7 +660,8 @@ episode library app (ROADMAP.md Phase 7).
 The app opens on the episode library (`src/main/screen_library.cpp`; design
 in ROADMAP.md Phase 7), run from `GameMain`'s `GameMenu` branch in place of
 the title menu (off for command-line level tests; `SMBX2COMPAT_NOLIBRARY=1`
-shows TheXTech's menu). Episodes can be hidden (Episode page > Hide from library, `hidden` in
+shows TheXTech's menu). Episode pages also set each episode's Screen
+(Auto / 4:3 / 16:9 / Fill; see "SMBX2 core mode"). Episodes can be hidden (Episode page > Hide from library, `hidden` in
 `library.ini`; Settings > Hidden episodes shows them again; the Android
 library does the same): the asset pack's own episodes can't be removed.
 Settings has Theme, Accent color, Hidden episodes, Game options

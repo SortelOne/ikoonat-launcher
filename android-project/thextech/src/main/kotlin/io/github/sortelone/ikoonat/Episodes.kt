@@ -38,6 +38,8 @@ data class Episode(
     val fromAssetPack: Boolean,
     /** left out of the grid (library.ini's hidden; Settings shows hidden ones again) */
     val hidden: Boolean = false,
+    /** the game screen (library.ini's screen): auto, 4x3 (800x600), 16x9 (1066x600) or fill */
+    val screen: String = "auto",
 )
 {
     val isSmbx2: Boolean
@@ -164,6 +166,7 @@ object Episodes
             slots = slots,
             fromAssetPack = fromPack,
             hidden = ini.getInt(key, "hidden", 0) != 0,
+            screen = ini.get(key, "screen") ?: "auto",
         )
     }
 
@@ -316,10 +319,12 @@ object Episodes
 
     // ---- changes ----
 
-    fun setOptions(e: Episode, mode: String = e.mode, character: Int = e.character, players: Int = e.players)
+    fun setOptions(e: Episode, mode: String = e.mode, character: Int = e.character, players: Int = e.players,
+                   screen: String = e.screen)
     {
         val ini = IniFile.load(Paths.libraryIni)
         ini.setString(e.key, "mode", mode)
+        ini.setString(e.key, "screen", screen)
         ini.setNumber(e.key, "character", character.toLong())
         ini.setNumber(e.key, "players", players.toLong())
         ini.save()

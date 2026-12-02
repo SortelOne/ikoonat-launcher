@@ -155,11 +155,12 @@ class LibraryModel(app: Application) : AndroidViewModel(app)
         }
     }
 
-    fun setEpisodeOptions(e: Episode, mode: String = e.mode, character: Int = e.character, players: Int = e.players)
+    fun setEpisodeOptions(e: Episode, mode: String = e.mode, character: Int = e.character, players: Int = e.players,
+                          screen: String = e.screen)
     {
         // shown at once; written in the background
-        episodes = episodes.map { if(it.key == e.key) it.copy(mode = mode, character = character, players = players) else it }
-        viewModelScope.launch(Dispatchers.IO) { Episodes.setOptions(e, mode, character, players) }
+        episodes = episodes.map { if(it.key == e.key) it.copy(mode = mode, character = character, players = players, screen = screen) else it }
+        viewModelScope.launch(Dispatchers.IO) { Episodes.setOptions(e, mode, character, players, screen) }
     }
 
     fun setHidden(e: Episode, hidden: Boolean)

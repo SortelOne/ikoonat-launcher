@@ -316,9 +316,11 @@ static bool s_smbx2Allowed()
     return !SMBX2Data_dir().empty();
 }
 
+// library.ini's screen for the episode being played ("" at the menu)
+static std::string s_screen;
+
 static void s_apply(bool core, bool ids)
 {
-    bool coreWas = EpisodeMode_isSmbx2();
     s_coreSmbx2 = core;
     s_idsSmbx2 = ids;
 
@@ -334,8 +336,8 @@ static void s_apply(bool core, bool ids)
         pLogInfo("smbx2compat: switched default sprites to %s's in %d ms", g_smbx2Ids ? "SMBX2" : "the asset pack", (int)ms);
     }
 
-    // SMBX2 episodes have a screen size of their own (UpdateInternalRes)
-    if(GameIsActive && coreWas != EpisodeMode_isSmbx2())
+    // each episode has a screen size of its own (UpdateInternalRes)
+    if(GameIsActive)
         UpdateInternalRes();
 }
 
@@ -372,8 +374,9 @@ void EpisodeMode_begin(const std::string &episodeDir, int slot)
     if(smbx2 && SMBX2Data_dir().empty())
         pLogWarning("smbx2compat: %s wants SMBX2 mode, but SMBX2's data isn't installed; playing in SMBX mode", key.c_str());
 
-    pLogInfo("smbx2compat: episode %s: %s mode (%s%s%s)", key.c_str(), smbx2 ? "SMBX2" : "SMBX",
-             source, fromAuto ? ": " : "; detected: ", why.c_str());
+    pLogInfo("smbx2compat: episode %s: %s mode (%s%s%s), screen %s", key.c_str(), smbx2 ? "SMBX2" : "SMBX",
+             source, fromAuto ? ": " : "; detected: ", why.c_str(), e.screen.c_str());
+    s_screen = e.screen;
 
     e.lastPlayed = (int64_t)std::time(nullptr);
     if(slot > 0)
@@ -407,6 +410,7 @@ void EpisodeMode_beginMenu()
 {
     if(s_coreSmbx2)
         pLogInfo("smbx2compat: main menu: SMBX2 scripts off (keeping %s sprites)", s_idsSmbx2 ? "SMBX2's" : "the asset pack's");
+    s_screen.clear();
     s_apply(false, s_idsSmbx2);
 }
 
@@ -432,6 +436,31 @@ void EpisodeMode_beginStartup()
 bool EpisodeMode_isSmbx2()
 {
     return s_coreSmbx2 && s_smbx2Allowed();
+}
+
+bool EpisodeMode_screenSize(int &w, int &h)
+{
+    if(s_screen.empty() || s_screen == "fill") // the menu, or the whole display
+        return false;
+
+    if(s_screen == "16x9")
+    {
+        w = 1066;
+        h = 600;
+        return true;
+    }
+
+    // "auto": SMBX2's scripts draw HUDs, capture buffers and transitions for
+    // its 800x600 screen, so SMBX2 episodes play at that size; SMBX episodes
+    // fill the display, as TheXTech plays them
+    if(s_screen == "4x3" || EpisodeMode_isSmbx2())
+    {
+        w = 800;
+        h = 600;
+        return true;
+    }
+
+    return false;
 }
 
 bool EpisodeMode_idsSmbx2()

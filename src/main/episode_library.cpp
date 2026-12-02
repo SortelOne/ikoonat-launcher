@@ -104,6 +104,7 @@ bool Library_get(const std::string &key, LibraryEpisode_t &out)
     ini.read("character", out.character, 1);
     ini.read("players", out.players, 1);
     ini.read("hidden", out.hidden, false);
+    ini.read("screen", out.screen, "auto");
 
     for(int i = 0; i < c_librarySlots; i++)
     {
@@ -136,6 +137,7 @@ void Library_set(const std::string &key, const LibraryEpisode_t &e)
     ini.setValue("character", e.character);
     ini.setValue("players", e.players);
     ini.setValue("hidden", e.hidden ? 1 : 0);
+    ini.setValue("screen", e.screen);
 
     for(int i = 0; i < c_librarySlots; i++)
     {
