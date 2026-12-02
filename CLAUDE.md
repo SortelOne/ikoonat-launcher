@@ -363,9 +363,14 @@ How it works (details in `core/boot.lua`'s header):
   `core.updateRawKeys` (lunadll.lua) copies players 1-2's keys as the
   engine read them into LunaLua's raw keymap (`player.rawKeys`, which
   SMATRS's menus read) before onInputUpdate; `__xtech_onKey` keeps
-  `Misc.GetKeyState`'s array. A debug file can press keys by setting the
-  player's controls (`player:mem(0xFA, FIELD_BOOL, true)`) in a wrapper
-  around `core.updateRawKeys`.
+  `Misc.GetKeyState`'s array. The keys come from `Controls::g_rawControls`
+  (`xtech_input_rawKeys`), saved in `Controls::Update` before an event's
+  forced player controls replace them, where LunaLua reads them: Luigi's
+  Lost Memories' first scene holds Down by event and waits for
+  `rawKeys.jump`. A debug file can move the player by setting its controls
+  (`player:mem(0xFA, FIELD_BOOL, true)`) in a wrapper around
+  `core.updateRawKeys`, but `rawKeys` (menus) only see real or
+  `SMBX2COMPAT_PADKEYS` presses.
 - Episodes: `Misc.inEditor()` is SMBX2's `save slot == 0`, so `-l` level
   tests count as the editor and a world started with `--save-slot N` (as
   the menu does) is played. `Level.load` writes `GoToLevel` and leaves the
@@ -642,7 +647,10 @@ episode library app (ROADMAP.md Phase 7).
 The app opens on the episode library (`src/main/screen_library.cpp`; design
 in ROADMAP.md Phase 7), run from `GameMain`'s `GameMenu` branch in place of
 the title menu (off for command-line level tests; `SMBX2COMPAT_NOLIBRARY=1`
-shows TheXTech's menu). Settings has Theme, Accent color, Game options
+shows TheXTech's menu). Episodes can be hidden (Episode page > Hide from library, `hidden` in
+`library.ini`; Settings > Hidden episodes shows them again; the Android
+library does the same): the asset pack's own episodes can't be removed.
+Settings has Theme, Accent color, Hidden episodes, Game options
 (TheXTech's `OptionsScreen`), Classic menu (Back on its main page returns)
 and Quit; Continue starts the episode straight away with the players and
 character saved for it (`library.ini`), as the command-line world start does.
@@ -655,7 +663,10 @@ window, or Import (Finder's panel, `library_picker_macos.m`); zips are
 unpacked with `/usr/bin/unzip` (no shell, no Windows programs) into
 `<user>/import-tmp`; SMBX2's data goes to `<user>/smbx2`, episodes to
 `<user>/worlds/<name>` (existing save files kept). It never follows
-symlinks. `--library-import <path>` imports without opening a window.
+symlinks. `--library-import <path>` imports without opening a window
+(into `<user>/worlds/<pack id>/`, the id read from the `-c` pack's
+`gameinfo.ini`; it used to land in `<user>/worlds/`, which the library
+doesn't list).
 Testing the screen (it only draws in `run-level.sh menu`):
 `SMBX2COMPAT_LIBKEYS="60:do,90:right"` presses keys (up/down/left/right/do/
 back/erase) on those frames, `SMBX2COMPAT_LIBSHOTS=40,100` saves

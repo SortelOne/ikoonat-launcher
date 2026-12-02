@@ -36,6 +36,8 @@ data class Episode(
     val slots: List<SlotInfo>,
     /** one of the asset pack's own episodes (Ikoonat/assets/worlds) */
     val fromAssetPack: Boolean,
+    /** left out of the grid (library.ini's hidden; Settings shows hidden ones again) */
+    val hidden: Boolean = false,
 )
 {
     val isSmbx2: Boolean
@@ -161,6 +163,7 @@ object Episodes
             players = ini.getInt(key, "players", 1).coerceIn(1, 2),
             slots = slots,
             fromAssetPack = fromPack,
+            hidden = ini.getInt(key, "hidden", 0) != 0,
         )
     }
 
@@ -319,6 +322,14 @@ object Episodes
         ini.setString(e.key, "mode", mode)
         ini.setNumber(e.key, "character", character.toLong())
         ini.setNumber(e.key, "players", players.toLong())
+        ini.save()
+    }
+
+    /** Hides an episode from the grid, or brings it back (the Mac library reads the same key) */
+    fun setHidden(e: Episode, hidden: Boolean)
+    {
+        val ini = IniFile.load(Paths.libraryIni)
+        ini.setNumber(e.key, "hidden", if(hidden) 1L else 0L)
         ini.save()
     }
 

@@ -1104,8 +1104,11 @@ end
 
 -- LunaLua's gRawKeymap[4]: the keys SMBX read for players 1-2 this frame, then
 -- last frame's (runtimeHookCheckInput). player.rawKeys reads them, so menus see
--- what was pressed even when scripts change player.keys. boot.lua calls
--- core.updateRawKeys each time the engine reads input, before onInputUpdate.
+-- what was pressed even when scripts change player.keys, or while an event's
+-- player controls hold the player (Luigi's Lost Memories' "Press JUMP to wake
+-- up!" holds Down and waits for rawKeys.jump). boot.lua calls
+-- core.updateRawKeys each time the engine reads input, before onInputUpdate;
+-- the keys come from the engine before those controls (xtech_input_rawKeys).
 local rawKeymap
 local function getRawKeymap()
     rawKeymap = rawKeymap or ffi.new("LunaLuaKeyMap[4]")
@@ -1115,20 +1118,18 @@ function dll.LunaLuaGetRawKeymapArray()
     return getRawKeymap()
 end
 
--- A player's keys in SMBX's Player_t, in LunaLuaKeyMap's order
+-- LunaLuaKeyMap's fields, in the order of xtech_input_rawKeys' bits
 local rawKeyFields = { "up", "down", "left", "right", "jump", "altJump", "run", "altRun", "dropItem", "pause" }
-local memGet
+local band, lshift = bit.band, bit.lshift
 function core.updateRawKeys()
     local keymap = getRawKeymap()
-    memGet = memGet or ffi.cast("double (*)(uint32_t, int32_t)", __xtech_ffiMemGet)
-    local players = memGet(0x00B25A20, FIELD_DWORD)
-    local count = memGet(0x00B2595E, FIELD_WORD)
     for i = 0, 1 do
         keymap[i + 2] = keymap[i]
         local keys = keymap[i]
-        local addr = players + (i + 1) * 0x184 + 0xF2
+        local bits = xtech_input_rawKeys(i)
         for k = 1, 10 do
-            keys[rawKeyFields[k]] = (i < count) and memGet(addr + (k - 1) * 2, FIELD_WORD) or 0
+            -- -1 when held, as SMBX's VB6 booleans
+            keys[rawKeyFields[k]] = (band(bits, lshift(1, k - 1)) ~= 0) and -1 or 0
         end
     end
 end

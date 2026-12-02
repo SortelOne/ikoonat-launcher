@@ -3652,6 +3652,19 @@ static unsigned mem_templateAddress(int character)
     return 0;
 }
 
+// smbx2compat: player 1 or 2's buttons as read (Controls::g_rawControls), as
+// bits in LunaLua's KeyMap order: up, down, left, right, jump, altJump, run,
+// altRun, dropItem, pause. core.updateRawKeys fills player.rawKeys from it.
+static int input_rawKeys(int idx)
+{
+    if(idx < 0 || idx > 1)
+        return 0;
+    const Controls_t &c = Controls::g_rawControls[idx];
+    return (c.Up << 0) | (c.Down << 1) | (c.Left << 2) | (c.Right << 3) |
+           (c.Jump << 4) | (c.AltJump << 5) | (c.Run << 6) | (c.AltRun << 7) |
+           (c.Drop << 8) | (c.Start << 9);
+}
+
 // smbx2compat: LunaLua's Misc game actions (LuaProxyGlobalFuncMisc.cpp, NPCs.cpp).
 // NPC indices from scripts start at 0, as SMBX2's NPC._idx does.
 
@@ -4830,6 +4843,7 @@ void xtech_lua_register_bindings(lua_State *L)
         def("xtech_mem_get", &LuaMisc::mem_get), // smbx2compat
         def("xtech_mem_set", &LuaMisc::mem_set), // smbx2compat
         def("xtech_mem_templateAddress", &LuaMisc::mem_templateAddress), // smbx2compat
+        def("xtech_input_rawKeys", &LuaMisc::input_rawKeys), // smbx2compat
         def("xtech_mem_propertyTableAddress", &LuaMisc::mem_propertyTableAddress), // smbx2compat
         def("xtech_misc_npcToCoins", &LuaMisc::npcToCoins), // smbx2compat
         def("xtech_misc_saveGame", &LuaMisc::saveGame), // smbx2compat

@@ -58,6 +58,13 @@ fun SettingsScreen(model: LibraryModel, actions: SettingsActions)
                 model.updateSettings(s.copy(background = if(it == "Picture") "picture" else "plain"))
             }
 
+            Heading("Library")
+            ChoiceRow(
+                "Hidden episodes (${model.episodes.count { it.hidden }})",
+                listOf("Hide", "Show"),
+                if(model.showHidden) "Show" else "Hide",
+            ) { model.showHidden = it == "Show" }
+
             Heading("Controller")
             ChoiceRow("Confirm button", listOf("A", "B"), if(s.swapAB) "B" else "A") {
                 model.updateSettings(s.copy(swapAB = it == "B"))

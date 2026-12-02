@@ -246,6 +246,11 @@ private fun EpisodeCard(e: Episode, model: LibraryModel, modifier: Modifier, foc
                 )
                 Spacer(Modifier.width(6.dp))
                 ModePill(e)
+                if(e.hidden)
+                {
+                    Spacer(Modifier.width(4.dp))
+                    Pill("Hidden", pal.cardHi, pal.sub)
+                }
             }
             Text(statsLine(e), color = pal.sub, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(8.dp))

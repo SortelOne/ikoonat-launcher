@@ -585,17 +585,6 @@ int main(int argc, char**argv)
 
         LibraryScreen::g_classicMenuOnly = switchClassicMenu.getValue();
 
-        // smbx2compat: the library's importer without the game (tests, scripts)
-        if(!libraryImport.getValue().empty())
-        {
-            LibraryImportProgress progress;
-            LibraryImportResult r = LibraryImport_run(libraryImport.getValue(), &progress);
-            std::printf("%s\n", r.message.c_str());
-            for(const std::string &ep : r.episodes)
-                std::printf("episode: %s\n", ep.c_str());
-            return r.ok ? 0 : 1;
-        }
-
 #ifdef THEXTECH_INTERPROC_SUPPORTED
         if(switchPrintCapabilities.isSet() && switchPrintCapabilities.getValue())
         {
@@ -606,6 +595,45 @@ int main(int argc, char**argv)
 #endif
 
         OpenConfig();
+
+        // smbx2compat: the library's importer without the game (tests,
+        // scripts). Episodes go to the asset pack's worlds folder
+        // (<user>/worlds/<pack id>/), where the library looks: its id is
+        // read from gameinfo.ini as asset_pack.cpp does, without loading the
+        // pack (that needs the renderer).
+        if(!libraryImport.getValue().empty())
+        {
+            if(!setup.assetPack.empty())
+            {
+                std::string root = setup.assetPack;
+                if(!root.empty() && root.back() != '/')
+                    root += '/';
+
+                std::string id;
+                IniProcessing gi;
+                if(gi.open(root + "gameinfo.ini"))
+                {
+                    gi.beginGroup("game");
+                    gi.read("id", id, id);
+                    gi.endGroup();
+                }
+
+                for(char &c : id)
+                {
+                    if(c == '/' || c == '\\')
+                        c = '_';
+                }
+
+                AppPathManager::setCurrentAssetPack(id, root);
+            }
+
+            LibraryImportProgress progress;
+            LibraryImportResult r = LibraryImport_run(libraryImport.getValue(), &progress);
+            std::printf("%s\n", r.message.c_str());
+            for(const std::string &ep : r.episodes)
+                std::printf("episode: %s\n", ep.c_str());
+            return r.ok ? 0 : 1;
+        }
 
 
 #ifndef THEXTECH_DISABLE_LANG_TOOLS

@@ -1675,6 +1675,29 @@ on the merged engine (TheXTech `bc30bf2f` -> `69d73af1`), Release build.
 - Ikoonat's menu on the Mac (Start + Drop, `SMBX2COMPAT_PADKEYS`, new):
   opens over SMATRS's title, Continue resumes, Quit to Library leaves.
 
+*A second SMBX2 episode: Luigi's Lost Memories (Jake, 2026-12-02).* On
+the Odin it stopped at its first scene ("Press JUMP to wake up!",
+`!Memory Center`): the level's "Hold in Place" event sets player controls
+(Down) and the script waits for `player.rawKeys.jump`. LunaLua's raw keymap
+is what SMBX read from the devices, before `ForcedControls`; ours copied
+the player's keys after it, so Jump never showed. The engine now keeps
+`Controls::g_rawControls` (players 1-2, right after `Record::Sync`) and
+`core.updateRawKeys` reads them (`xtech_input_rawKeys`); Ikoonat's menu
+combo reads them too, so it opens during such a cutscene. Checked on the
+Mac from the title screen (new game, intro not skipped): Luigi wakes and
+walks. Not yet looked at: the rest of the episode. On the Mac's 1280x720
+view its sky and mountains stop 1024 px across (the Odin's 4:3 picture
+didn't show it).
+Also: `--library-import` copied episodes to `<user>/worlds/` (the asset
+pack, which names the worlds folder, isn't chosen yet there), so the Mac
+library didn't list them; it now reads the pack's id from `gameinfo.ini`.
+Episodes can be hidden in both libraries (`hidden` in `library.ini`), for
+the asset pack's own, which can't be removed. Luigi's Quest - Trouble in
+Sarasaland (V1.1.5) imports and plays its opening cutscene without script
+errors on the Mac; its dialogue boxes run off the right edge of its narrow
+screen (688x720 here). Jake saw an "Assertion failed" with it; not seen on
+the Mac yet.
+
 ## Risks
 
 - **Scale:** SMATRS leans on almost all of SMBX2. Expect a long tail of

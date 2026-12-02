@@ -155,14 +155,15 @@ static int s_sel = 0;                // position in s_shown (s_shown.size() = th
 static int s_scrollRow = 0;
 
 // episode page
-enum EpItem { EP_CONTINUE = 0, EP_SLOT1, EP_SLOT2, EP_SLOT3, EP_MODE, EP_CHARACTER, EP_PLAYERS, EP_COUNT };
+enum EpItem { EP_CONTINUE = 0, EP_SLOT1, EP_SLOT2, EP_SLOT3, EP_MODE, EP_CHARACTER, EP_PLAYERS, EP_HIDE, EP_COUNT };
 static int s_epItem = 0;
 static int s_epCard = -1;
 static int s_deleteArmed = 0;        // slot waiting for a second Erase press
 
 // settings page
-enum SetItem { SET_THEME = 0, SET_ACCENT, SET_OPTIONS, SET_CLASSIC, SET_QUIT, SET_COUNT };
+enum SetItem { SET_THEME = 0, SET_ACCENT, SET_HIDDEN, SET_OPTIONS, SET_CLASSIC, SET_QUIT, SET_COUNT };
 static int s_setItem = 0;
+static bool s_showHidden = false;   // hidden episodes in the grid (until the app closes)
 
 // import
 static SDL_Thread *s_importThread = nullptr;
@@ -400,6 +401,8 @@ static void s_applyFilter()
     for(size_t i = 0; i < s_cards.size(); i++)
     {
         const Card &c = s_cards[i];
+        if(c.lib.hidden && !s_showHidden)
+            continue;
         if(s_filter == FILTER_SMBX2 && !c.smbx2)
             continue;
         if(s_filter == FILTER_SMBX && c.smbx2)
@@ -858,6 +861,22 @@ static bool s_logicEpisode(const MenuControls_t &mc, bool doP, bool backP, bool 
             s_startEpisode(c, s_epItem - EP_SLOT1 + 1);
             return true;
         }
+        else if(s_epItem == EP_HIDE)
+        {
+            c.lib.hidden = !c.lib.hidden;
+            Library_set(c.key, c.lib);
+            std::string dir = c.dir;
+            s_applyFilter();
+            for(size_t k = 0; k < s_shown.size(); k++)
+            {
+                if(s_cards[s_shown[k]].dir == dir)
+                    s_sel = (int)k;
+            }
+            s_toastShow(c.lib.hidden ? "Hidden. Settings > Hidden episodes shows it again." : "Back in the library.");
+            if(c.lib.hidden && !s_showHidden)
+                s_view = VIEW_GRID;
+            PlaySoundMenu(SFX_Do);
+        }
         else
             s_episodeChange(c, s_epItem, 1);
     }
@@ -898,6 +917,12 @@ static bool s_logicSettings(bool doP, bool backP, bool up, bool down, bool left,
     {
         s_accent = (s_accent + dir + s_numAccents) % s_numAccents;
         Library_setSetting("accent", s_accents[s_accent].name);
+        PlaySoundMenu(SFX_Slide);
+    }
+    else if(dir && s_setItem == SET_HIDDEN)
+    {
+        s_showHidden = !s_showHidden;
+        s_applyFilter();
         PlaySoundMenu(SFX_Slide);
     }
     else if(doP && s_setItem == SET_OPTIONS)
@@ -1228,6 +1253,8 @@ static void s_drawGrid(const Layout &l)
         }
 
         s_badge(c.smbx2 ? "SMBX2" : "SMBX", x + s_px(6), y + s_px(6), c.smbx2);
+        if(c.lib.hidden)
+            s_badge("Hidden", x + s_px(12) + s_textW(c.smbx2 ? "SMBX2" : "SMBX", 11) + s_px(10), y + s_px(6), false);
 
         s_text(s_fit(c.name, l.cardW - s_px(16), 14), x + s_px(8), y + l.picH + s_px(6), 14, T().text);
 
@@ -1362,7 +1389,12 @@ static void s_drawEpisode(const Layout &l)
     s_drawListItem(x, y, w, ih, s_epItem == EP_PLAYERS, "Players", c.lib.players == 2 ? "< 2 >" : "< 1 >", HIT_EPITEM, EP_PLAYERS);
     y += ih + ig;
 
-    std::string hint = (s_epItem >= EP_SLOT1 && s_epItem <= EP_SLOT3) ? "Erase: delete this save" : "Left/Right: change";
+    s_drawListItem(x, y, w, ih, s_epItem == EP_HIDE, c.lib.hidden ? "Show in library" : "Hide from library",
+                   c.lib.hidden ? "Hidden" : "", HIT_EPITEM, EP_HIDE);
+    y += ih + ig;
+
+    std::string hint = (s_epItem >= EP_SLOT1 && s_epItem <= EP_SLOT3) ? "Erase: delete this save" :
+                       (s_epItem == EP_HIDE ? "Settings > Hidden episodes shows hidden ones" : "Left/Right: change");
     s_text(hint, x, y + s_px(4), 11, T().sub);
 }
 
@@ -1381,6 +1413,12 @@ static void s_drawSettings(const Layout &l)
     s_drawListItem(x, y, w, ih, s_setItem == SET_THEME, "Theme", std::string("< ") + T().name + " >", HIT_SETITEM, SET_THEME);
     y += ih + ig;
     s_drawListItem(x, y, w, ih, s_setItem == SET_ACCENT, "Accent color", std::string("< ") + A().name + " >", HIT_SETITEM, SET_ACCENT);
+    y += ih + ig;
+    int hiddenCount = 0;
+    for(const Card &c : s_cards)
+        hiddenCount += c.lib.hidden ? 1 : 0;
+    s_drawListItem(x, y, w, ih, s_setItem == SET_HIDDEN, "Hidden episodes (" + std::to_string(hiddenCount) + ")",
+                   s_showHidden ? "< Shown >" : "< Hidden >", HIT_SETITEM, SET_HIDDEN);
     y += ih + ig + s_px(8);
     s_drawListItem(x, y, w, ih, s_setItem == SET_OPTIONS, "Game options", "Video, sound, controls, SMBX2", HIT_SETITEM, SET_OPTIONS);
     y += ih + ig;

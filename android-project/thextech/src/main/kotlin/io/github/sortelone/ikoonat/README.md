@@ -28,7 +28,9 @@ Mac keeps the library drawn by the engine (`src/main/screen_library.cpp`).
   (`Paths.kt`; it is the game's user folder):
   - `settings/library.ini`: one group per episode, named like the engine's
     `Library_key` (the folder relative to `Ikoonat/`): mode, detected,
-    last-played, last-slot, character, players, and `slotN-progress/stars/
+    last-played, last-slot, character, players, hidden (Episode page >
+    Hide from library; Settings > Hidden episodes shows them again, for
+    the asset pack's episodes, which can't be removed), and `slotN-progress/stars/
     max-stars/time`, which the engine writes when an episode starts, saves
     and ends (`SaveSlots_recordInLibrary`), so this app never reads save
     files. `[library]`: theme, accent, background, swap-ab.

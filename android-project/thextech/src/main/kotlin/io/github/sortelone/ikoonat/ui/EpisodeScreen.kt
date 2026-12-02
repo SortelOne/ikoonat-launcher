@@ -137,6 +137,9 @@ fun EpisodeScreen(model: LibraryModel, e: Episode, actions: EpisodeActions)
             actions.pinShortcut?.let { pin -> OptionRow("Add to home screen", "") { pin(e) } }
             OptionRow("Back up saves", "zip") { actions.backup(e) }
             OptionRow("Restore saves", "from a backup") { actions.restore(e) }
+            OptionRow(if(e.hidden) "Show in library" else "Hide from library", if(e.hidden) "hidden now" else "") {
+                model.setHidden(e, !e.hidden)
+            }
             if(!e.fromAssetPack)
             {
                 OptionRow(

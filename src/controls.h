@@ -801,6 +801,10 @@ bool ProcessEvent(const SDL_Event *ev);
 // If `check_lost_devices` is set and any of the devices were lost, removes the corresponding input method and returns false.
 bool Update(bool check_lost_devices = true);
 
+// smbx2compat: players 1-2's buttons as read this frame, before an event's
+// forced controls replace them (LunaLua's raw keymap: SMBX2's player.rawKeys)
+extern Controls_t g_rawControls[2];
+
 void SaveConfig(IniProcessing *ctl);
 void LoadConfig(IniProcessing *ctl);
 void SaveConfig();

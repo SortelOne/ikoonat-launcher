@@ -195,11 +195,18 @@ static bool s_ikoonatMenuCheck()
                    k.Run || k.AltRun || k.Drop || k.Start;
             Player[p].Controls = Controls_t();
         }
+        for(Controls_t &k : Controls::g_rawControls) // player.rawKeys
+        {
+            any |= k.Up || k.Down || k.Left || k.Right || k.Jump || k.AltJump ||
+                   k.Run || k.AltRun || k.Drop || k.Start;
+            k = Controls_t();
+        }
         s_holdKeys = any;
     }
 
-    // raw input, before onInputUpdate may change the players' keys
-    const Controls_t &c = Player[1].Controls;
+    // raw input, before onInputUpdate may change the players' keys (and
+    // before an event's forced controls, which a cutscene may leave on)
+    const Controls_t &c = Controls::g_rawControls[0];
     if(c.Start && c.Drop)
         s_comboFrames++;
     else

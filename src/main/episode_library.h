@@ -64,6 +64,8 @@ struct LibraryEpisode_t
     int players = 1;
     //! the save slots as last recorded
     LibrarySlot_t slots[c_librarySlots];
+    //! left out of the library's grid (Settings shows hidden ones again)
+    bool hidden = false;
 };
 
 //! The group name for an episode folder: relative to the user folder when it's inside it, else absolute

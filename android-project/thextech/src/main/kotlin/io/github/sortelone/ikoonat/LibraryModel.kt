@@ -42,6 +42,8 @@ class LibraryModel(app: Application) : AndroidViewModel(app)
     var episodes by mutableStateOf<List<Episode>>(emptyList())
     var loaded by mutableStateOf(false)
     var filter by mutableStateOf(Filter.ALL)
+    /** Hidden episodes in the grid too (Settings; until the app closes) */
+    var showHidden by mutableStateOf(false)
     var settings by mutableStateOf(LibrarySettings())
     var hasStorage by mutableStateOf(false)
     var hasAssetPack by mutableStateOf(false)
@@ -122,12 +124,16 @@ class LibraryModel(app: Application) : AndroidViewModel(app)
 
     fun episode(key: String): Episode? = episodes.firstOrNull { it.key == key }
 
-    fun visibleEpisodes(): List<Episode> = when(filter)
+    fun visibleEpisodes(): List<Episode>
     {
-        Filter.ALL -> episodes
-        Filter.SMBX2 -> episodes.filter { it.isSmbx2 }
-        Filter.SMBX -> episodes.filter { !it.isSmbx2 }
-        Filter.RECENT -> episodes.filter { it.lastPlayed > 0 }.sortedByDescending { it.lastPlayed }
+        val list = if(showHidden) episodes else episodes.filter { !it.hidden }
+        return when(filter)
+        {
+            Filter.ALL -> list
+            Filter.SMBX2 -> list.filter { it.isSmbx2 }
+            Filter.SMBX -> list.filter { !it.isSmbx2 }
+            Filter.RECENT -> list.filter { it.lastPlayed > 0 }.sortedByDescending { it.lastPlayed }
+        }
     }
 
     fun nextFilter(step: Int)
@@ -154,6 +160,16 @@ class LibraryModel(app: Application) : AndroidViewModel(app)
         // shown at once; written in the background
         episodes = episodes.map { if(it.key == e.key) it.copy(mode = mode, character = character, players = players) else it }
         viewModelScope.launch(Dispatchers.IO) { Episodes.setOptions(e, mode, character, players) }
+    }
+
+    fun setHidden(e: Episode, hidden: Boolean)
+    {
+        // shown at once; written in the background
+        episodes = episodes.map { if(it.key == e.key) it.copy(hidden = hidden) else it }
+        viewModelScope.launch(Dispatchers.IO) { Episodes.setHidden(e, hidden) }
+        if(hidden && !showHidden)
+            screen = Screen.Grid
+        showToast(if(hidden) "Hidden. Settings → Hidden episodes shows it again." else "\"${e.title}\" is back in the library")
     }
 
     fun eraseSlot(e: Episode, slot: Int)

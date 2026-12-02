@@ -831,6 +831,8 @@ bool ProcessEvent(const SDL_Event* ev)
 // holds player 1's buttons on those frames (Update calls since the episode
 // left the main menu; "a-b" both included), for test runs of in-game menus
 // such as Ikoonat's (game_loop.cpp), which the library's test keys can't reach
+Controls_t g_rawControls[2]; // smbx2compat: see controls.h
+
 struct TestPadKey_t
 {
     int from = 0;
@@ -1042,6 +1044,10 @@ bool Update(bool check_lost_devices)
 
     // sync controls
     Record::Sync();
+
+    // smbx2compat: as LunaLua reads them, before ForcedControls below
+    for(int i = 0; i < 2; i++)
+        g_rawControls[i] = (i < numPlayers) ? Player[i + 1].Controls : blankControls;
 
     for(int i = 0; i < l_screen->player_count; i++)
         speedRun_syncControlKeys(i, Player[l_screen->players[i]].Controls);
