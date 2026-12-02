@@ -27,6 +27,7 @@
 #include "game_main.h"
 #include "message.h"
 #include "main/screen_asset_pack.h"
+#include "main/smbx2_mode.h" // smbx2compat
 #include "core/render.h"
 #include "core/window.h"
 #include "core/render.h"
@@ -122,6 +123,17 @@ void UpdateInternalRes()
     // use the correct canonical screen's resolution here
     int canon_w = l_screen->canonical_screen().W;
     int canon_h = l_screen->canonical_screen().H;
+
+    // smbx2compat: SMBX2 episodes play at the size their scripts set (SMATRS:
+    // 960x540), else at SMBX2's own 800x600: their scripts draw HUDs, screen
+    // buffers and transitions for that size. The window or device screen shows
+    // it centered with black bars (RenderGL::updatePhysicalScreen).
+    if(EpisodeMode_isSmbx2() && !GameMenu && !ignore_compat
+       && g_config.internal_res.m_set < ConfigSetLevel::script)
+    {
+        req_w = canon_w;
+        req_h = canon_h;
+    }
 
     if(!g_config.allow_multires && !ignore_compat)
     {

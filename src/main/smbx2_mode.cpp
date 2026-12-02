@@ -41,6 +41,8 @@
 #include "main/episode_library.h"
 #include "main/asset_pack.h"
 #include "load_gfx.h"
+#include "change_res.h" // UpdateInternalRes
+#include "globals.h" // GameIsActive
 
 EpisodeMode g_episodeModeOverride = EpisodeMode::Auto;
 std::string g_smbx2DataOverride;
@@ -316,6 +318,7 @@ static bool s_smbx2Allowed()
 
 static void s_apply(bool core, bool ids)
 {
+    bool coreWas = EpisodeMode_isSmbx2();
     s_coreSmbx2 = core;
     s_idsSmbx2 = ids;
 
@@ -330,6 +333,10 @@ static void s_apply(bool core, bool ids)
         auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
         pLogInfo("smbx2compat: switched default sprites to %s's in %d ms", g_smbx2Ids ? "SMBX2" : "the asset pack", (int)ms);
     }
+
+    // SMBX2 episodes have a screen size of their own (UpdateInternalRes)
+    if(GameIsActive && coreWas != EpisodeMode_isSmbx2())
+        UpdateInternalRes();
 }
 
 void EpisodeMode_begin(const std::string &episodeDir, int slot)

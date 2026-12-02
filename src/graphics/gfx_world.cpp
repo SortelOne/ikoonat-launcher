@@ -24,9 +24,15 @@
 #include "player.h"
 #include "gfx.h"
 #include "graphics.h"
+#include "main/smbx2_mode.h" // smbx2compat
 
 bool worldHasFrameAssets()
 {
+    // smbx2compat: SMBX2 episodes keep SMBX's world map frame (Interface4,
+    // a 668x404 view), as SMBX2 draws it, not TheXTech's starry one
+    if(EpisodeMode_isSmbx2())
+        return false;
+
     return GFX.WorldMapFrame_Tile.inited && (!GFX.Interface[4].inited || !GFX.isCustom(37) || GFX.isCustom(73));
 }
 

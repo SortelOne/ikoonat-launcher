@@ -26,6 +26,7 @@
 #include "sound.h"
 #include "change_res.h"
 #include "main/game_info.h"
+#include "main/smbx2_mode.h" // smbx2compat
 #include "core/render.h"
 #include "core/events.h"
 
@@ -808,6 +809,11 @@ Location_t WorldLevel_t::LocationOnscreen()
 
 void DrawBackdrop(const Screen_t& screen)
 {
+    // smbx2compat: SMBX2 episodes keep SMBX's black around the game (maps,
+    // sections smaller than the screen), not TheXTech's starry backdrop
+    if(EpisodeMode_isSmbx2())
+        return;
+
     if(GFX.Backdrop.inited)
     {
         bool border_valid = GFX.Backdrop_Border.tex.inited && (!GFX.isCustom(71) || GFX.isCustom(72));

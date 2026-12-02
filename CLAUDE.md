@@ -472,6 +472,15 @@ How it works (details in `core/boot.lua`'s header):
   NPCs activate on that whole screen (`ModernNPCScreenLogic`,
   `xtech_lua_drawScriptScreenSize`), not on TheXTech's 800x600 one in its
   middle; other levels keep the 800x600 one, SMBX's screen.
+- Screen size: SMBX2-mode episodes play at the size their scripts set, else
+  at SMBX2's 800x600 (`UpdateInternalRes` in `change_res.cpp`; re-applied
+  when `smbx2_mode.cpp` switches modes), shown centered with black bars on
+  any window or device (`RenderGL::updatePhysicalScreen`). Their scripts
+  draw HUDs, capture buffers and transitions for 800x600, and filling a
+  wide screen shrank small sections inside TheXTech's starry backdrop.
+  SMBX-mode episodes and the library keep filling the screen. SMBX2
+  episodes also get black instead of TheXTech's backdrop (`DrawBackdrop`)
+  and SMBX's world map frame (`Interface4`, `worldHasFrameAssets`).
 - TheXTech's controller overlay doesn't flash the input profile's name
   ("Keyboard 1") in core mode (`speedRun_renderControls`); the missing-
   controller picture ("P1 ?") still shows, so test runs with no key
