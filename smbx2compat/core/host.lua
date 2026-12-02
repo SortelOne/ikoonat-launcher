@@ -82,6 +82,35 @@ Text = hostTable("Text", {
 
 -- LunaLua's search order: level folder, episode folder, then SMBX2's own folders
 -- (LuaProxyGlobalFuncMisc.cpp, luabindResolveFile / resolveGraphicsFile)
+-- A folder under base, its name matched case-insensitively one part at a
+-- time, as Windows does (SMBX2's playerManager uppercases costume names:
+-- costumes/luigi/SMW-LUIGI-EPISODE for the episode's SMW-Luigi-Episode).
+local function findDirCI(base, rel)
+    local dir = string.gsub(base, "/+$", "")
+    if dir == "" or not core.isDir(dir) then
+        return nil
+    end
+    for part in string.gmatch(rel, "[^/]+") do
+        local exact = dir .. "/" .. part
+        if core.isDir(exact) then
+            dir = exact
+        else
+            local lower, found = string.lower(part), nil
+            for _, d in ipairs(xtech_misc_listDir(dir .. "/", true)) do
+                if string.lower(d) == lower then
+                    found = dir .. "/" .. d
+                    break
+                end
+            end
+            if not found then
+                return nil
+            end
+            dir = found
+        end
+    end
+    return dir
+end
+
 local function search(dirs, name, wantDir)
     name = core.normalize(name)
     if string.sub(name, 1, 1) == "/" then
@@ -92,6 +121,10 @@ local function search(dirs, name, wantDir)
         if wantDir then
             if core.isDir(path) then
                 return core.scriptPath(path)
+            end
+            local found = findDirCI(dir, name)
+            if found then
+                return core.scriptPath(found)
             end
         else
             local real = core.resolve(path)

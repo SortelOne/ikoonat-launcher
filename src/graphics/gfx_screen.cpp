@@ -31,6 +31,13 @@
 #include "config.h"
 #include "core/render.h"
 
+#ifdef ENABLE_XTECH_LUA
+#   include "xtech_lua_main.h" // smbx2compat: SMBX2 mode
+#   define SMBX2_CORE() (!LevelEditor && xtech_lua_isSmbx2Core())
+#else
+#   define SMBX2_CORE() false
+#endif
+
 void SetScreenType(Screen_t& screen)
 {
     if(!screen.is_active())
@@ -501,6 +508,13 @@ void CenterScreens(Screen_t& screen)
         // restrict the vScreen to the level if the level is smaller than the screen
         int MaxWidth = num_t::round(section.Width - section.X);
         int MaxHeight = num_t::round(section.Height - section.Y);
+
+        // smbx2compat: SMBX never shrinks the screen; scripts that draw the
+        // whole picture themselves park the player in a section the level
+        // doesn't have (ATWE's smwMap: section 1, no area), which here left
+        // a 0x0 screen. Keep the full screen for a section without area.
+        if(SMBX2_CORE() && (MaxWidth <= 0 || MaxHeight <= 0))
+            continue;
 
         // on 3DS allow a slight amount of expansion for 3D overdraw, if the vscreen covers (and will cover) the entire screen
         int allow_X = (vscreen.Width == Screens[vscreen.screen_ref].W) ? Screens[vscreen.screen_ref].CameraOverscanX : 0;

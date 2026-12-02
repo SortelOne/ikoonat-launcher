@@ -1694,9 +1694,25 @@ library didn't list them; it now reads the pack's id from `gameinfo.ini`.
 Episodes can be hidden in both libraries (`hidden` in `library.ini`), for
 the asset pack's own, which can't be removed. Luigi's Quest - Trouble in
 Sarasaland (V1.1.5) imports and plays its opening cutscene without script
-errors on the Mac; its dialogue boxes run off the right edge of its narrow
-screen (688x720 here). Jake saw an "Assertion failed" with it; not seen on
-the Mac yet.
+errors on the Mac (its dialogue boxes ran off the right edge only while
+the test window was 688 px wide, narrower than SMBX2's 800). Jake saw an
+"Assertion failed" with it; not seen on the Mac.
+
+*ATWE (Jake, 2026-12-02).* Two fixes. (1) `Misc.resolveDirectory` matched
+folders case-sensitively; SMBX2's playerManager uppercases costume names
+(`costumes/luigi/SMW-LUIGI-EPISODE` for the episode's `SMW-Luigi-Episode`),
+so `Player.setCostume` failed in `onInit` and the episode's `luna.lua`
+stopped there. `host.lua`'s `findDirCI` now matches each part like
+Windows. (2) Its smwMap (a level drawn wholly by script) parks the player
+in section 1, which the map doesn't define (no area); TheXTech's
+`CenterScreens` shrinks the view to a smaller section, so the screen was
+0x0 (a dot). In SMBX2 mode a section without area no longer shrinks it
+(SMBX never does; other small sections still do, as SMATRS has been
+tested with). Then: intro, "the house of the yoshi", the map (Yoshi's
+House, paths, HUD) with no script errors. Open: with TheXTech's screen
+sized to the window (the Mac test settings), SMBX2 episodes drawn for
+800x600 sit in its top-left (ATWE's map, Luigi's Lost Memories' sky at
+1024 px); SMBX2 itself is always 800x600 unless a script sets a size.
 
 ## Risks
 

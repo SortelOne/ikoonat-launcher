@@ -389,7 +389,7 @@ object Importer
         src.walkTopDown().filter { it.isFile }.forEach { f ->
             val rel = f.relativeTo(src).path
             val target = File(dest, rel)
-            if(target.exists() && f.name.lowercase().startsWith("save"))
+            if(target.exists() && isSaveFile(f.name))
                 return@forEach
             target.parentFile?.mkdirs()
             if(target.exists())
@@ -398,6 +398,14 @@ object Importer
                 f.copyTo(target, overwrite = true)
         }
         return name
+    }
+
+    /** SMBX's save<N>.sav, SMBX2's save<N>-ext.dat, TheXTech's own (as the engine's
+     *  importer): not saved.ogg or saveIcon.png, which episodes ship */
+    private fun isSaveFile(name: String): Boolean
+    {
+        val l = name.lowercase()
+        return l.startsWith("save") && (l.endsWith(".sav") || l.endsWith(".dat") || l.endsWith(".savx"))
     }
 
     /** A rename on the same storage; a copy when that fails */
