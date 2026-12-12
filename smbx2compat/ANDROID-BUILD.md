@@ -95,10 +95,12 @@ built on another computer is signed with another key: uninstall first
 ## GitHub builds (for everyone)
 
 `.github/workflows/ikoonat-android.yml` builds the same Release APK on
-GitHub: every push to `main` (the run's artifacts on the Actions page,
-GitHub sign-in needed, kept 90 days, with the arm64 `libthextech.so` that
-has debug info), and a pushed tag `v*` (`git tag v0.2 && git push origin
-v0.2`) also publishes it as a public GitHub Release. It is signed with
+GitHub for a pushed tag `v*` (`git tag v0.2 && git push origin v0.2`)
+and publishes it as a public GitHub Release. Pushes to `main` build
+nothing (releases come after a few features); Actions > Ikoonat Android >
+Run workflow builds any branch as a test. Each run's artifacts (Actions
+page, GitHub sign-in needed, kept 90 days) hold the APK and the arm64
+`libthextech.so` that has debug info. It is signed with
 Ikoonat's release key (repo secrets `ANDROID_KEYSTORE`, base64 of the
 `.jks`, and `RELEASE_STORE_PASSWORD`/`RELEASE_KEY_PASSWORD`/
 `RELEASE_KEY_ALIAS`; the original is in `~/ikoonat-release-key` on
