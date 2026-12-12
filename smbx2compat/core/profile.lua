@@ -16,11 +16,15 @@
                                             from the last frame's end, logged
                                             as it happens ("profile spike: ..."),
                                             with its events, slowest listener,
-                                            heap change and the functions the
-                                            sampler caught in it (up to 80 a
-                                            level). On Android: "spikes" as the
-                                            first line of smbx2compat-profile.txt
-                                            in the Ikoonat folder.
+                                            heap change (up to 80 a level).
+                                            On Android: "spikes" as the first
+                                            line of smbx2compat-profile.txt in
+                                            the Ikoonat folder.
+    SMBX2COMPAT_PROFILE=spikes,sample       also the functions the sampler
+                                            caught in each. Spikes leave the
+                                            sampler off otherwise: running all
+                                            session it froze the Retroid Pocket
+                                            Nova a few seconds into the map.
 
   Over that range it measures, then logs once as "[smbx2core] profile ...":
     - frame time: from the engine's onLoop call to the end of its render
@@ -49,6 +53,9 @@ local spec = core.profileSpec
 
 local firstFrame, lastFrame = string.match(spec, "^(%d+)%-(%d+)")
 local sampling = not string.find(spec, "nosample", 1, true)
+if string.find(spec, "spikes", 1, true) and not string.find(spec, ",sample", 1, true) then
+    sampling = false -- see the header
+end
 local loading = string.find(spec, "load", 1, true) ~= nil
 firstFrame, lastFrame = tonumber(firstFrame) or 100, tonumber(lastFrame) or 400
 local spikeMs = string.match(spec, "spikes=?(%d*)")
@@ -437,10 +444,10 @@ function __xtech_onRenderEnd(...)
                 parts[#parts + 1] = e[1] .. " " .. e[2]
             end
             log(string.format("spike: frame %d, %s ms work (Lua %s), %s ms since the last frame; %d traces compiled, " ..
-                              "heap %+.0f KB, slowest listener %s %s; events: %s; sampled: %s",
+                              "heap %+.0f KB, slowest listener %s %s; events: %s%s",
                 frame, ms(busy), ms(frameLua), ms(wall), compiled, collectgarbage("count") - gcAtFrameStart,
                 frameTopListener, ms(frameTopTime), table.concat(frameEvents, " "),
-                #parts > 0 and table.concat(parts, ", ") or "nothing"))
+                not sampling and "" or ("; sampled: " .. (#parts > 0 and table.concat(parts, ", ") or "nothing"))))
         end
         frameStart = nil
     end
@@ -460,7 +467,8 @@ end
 
 if spikeMs then
     xtech_misc_log("[smbx2core] profiling: logging frames over " .. spikeMs .. " ms" ..
-                   (lastFrame == math.huge and "" or (" in frames " .. firstFrame .. "-" .. lastFrame)))
+                   (lastFrame == math.huge and "" or (" in frames " .. firstFrame .. "-" .. lastFrame)) ..
+                   (sampling and ", with the sampler" or ""))
 else
     xtech_misc_log("[smbx2core] profiling frames " .. firstFrame .. "-" .. lastFrame)
 end

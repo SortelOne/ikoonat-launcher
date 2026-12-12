@@ -52,13 +52,25 @@ local jitOpt = jit.opt -- main.lua's lockdown hides jit
 -- SMBX2COMPAT_PROFILE turns on the timing probe (profile.lua); ffi_mem.lua
 -- counts mem() calls into profileMemCalls when it's set. Without it (Android),
 -- the first line of smbx2compat-profile.txt in the user folder, if there is one
--- ("spikes" logs every slow frame).
+-- ("spikes" logs every slow frame). Any name starting smbx2compat-profile
+-- counts (phone editors add another .txt or change the case), and an empty
+-- file means "spikes"; the log says which file it used.
 core.profileSpec = os.getenv("SMBX2COMPAT_PROFILE")
 if (core.profileSpec == nil or core.profileSpec == "") and __xtech_userDir then
-    local f = io.open(string.gsub(__xtech_userDir, "/*$", "/") .. "smbx2compat-profile.txt", "rb")
-    if f then
-        core.profileSpec = string.match(f:read("*l") or "", "^%s*(.-)%s*$")
-        f:close()
+    local dir = string.gsub(__xtech_userDir, "/*$", "/")
+    for _, name in ipairs(xtech_misc_listDir(dir, false)) do
+        if string.find(string.lower(name), "^smbx2compat%-profile") then
+            local f = io.open(dir .. name, "rb")
+            local line = f and f:read("*l") or ""
+            if f then
+                f:close()
+            end
+            line = string.match((string.gsub(line, "^\239\187\191", "")), "^%s*(.-)%s*$")
+            core.profileSpec = line ~= "" and line or "spikes"
+            xtech_misc_log("[smbx2core] profile file " .. name .. (f and "" or " (couldn't open it)")
+                           .. ": " .. core.profileSpec)
+            break
+        end
     end
 end
 if core.profileSpec and core.profileSpec ~= "" and core.profileSpec ~= "0" then
