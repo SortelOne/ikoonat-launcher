@@ -194,11 +194,15 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 
-            // smbx2compat: no release key here, so the Release APK (optimised native
-            // code; Debug's is far too slow for SMATRS) is signed with this computer's
-            // debug key and installs straight away. Reinstalling it from another
-            // computer's build needs an uninstall first (different key).
-            signingConfig = signingConfigs.debug
+            // smbx2compat: GitHub's Ikoonat Android workflow signs the Release APK
+            // with Ikoonat's release key (android-project/release-key.jks and the
+            // RELEASE_* variables, from the repo's secrets), so its builds update
+            // each other. Without them (local builds) it is signed with this
+            // computer's debug key and installs straight away (optimised native
+            // code; Debug's is far too slow for SMATRS). Switching between builds
+            // signed with different keys needs an uninstall first.
+            signingConfig = (release_store_password && file("../release-key.jks").exists()) ?
+                            signingConfigs.releaseci : signingConfigs.debug
 
             // smbx2compat: TheXTech's version says "-dev", which gave upstream's
             // dev builds their own app ID; ours keep Ikoonat Launcher's

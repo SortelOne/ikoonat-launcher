@@ -92,6 +92,21 @@ with `adb install -r <apk>` from WSL (`platform-tools` above). An APK
 built on another computer is signed with another key: uninstall first
 (the `Ikoonat/` folder with imports and saves stays).
 
+## GitHub builds (for everyone)
+
+`.github/workflows/ikoonat-android.yml` builds the same Release APK on
+GitHub: every push to `main` (the run's artifacts on the Actions page,
+GitHub sign-in needed, kept 90 days, with the arm64 `libthextech.so` that
+has debug info), and a pushed tag `v*` (`git tag v0.2 && git push origin
+v0.2`) also publishes it as a public GitHub Release. It is signed with
+Ikoonat's release key (repo secrets `ANDROID_KEYSTORE`, base64 of the
+`.jks`, and `RELEASE_STORE_PASSWORD`/`RELEASE_KEY_PASSWORD`/
+`RELEASE_KEY_ALIAS`; the original is in `~/ikoonat-release-key` on
+Jake's Windows PC, back it up), so GitHub's builds install over each
+other, but not over local builds (debug key): uninstall when switching.
+`thextech/build.gradle` uses the key when `android-project/release-key.jks`
+and `RELEASE_STORE_PASSWORD` are there, otherwise the debug key.
+
 ## 5. When something fails
 
 - Build errors: the Kotlin library has never been compiled before this
